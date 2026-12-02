@@ -9,4 +9,5 @@ export const STAFF_NAV = [
 export const STUDENT_NAV = [
   { href: "/catalog", label: "Catalog" },
   { href: "/my-loans", label: "My loans" },
+  { href: "/profile", label: "Profile" },
 ];
