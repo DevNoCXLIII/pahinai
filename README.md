@@ -57,7 +57,7 @@ The seed is idempotent and creates two librarians, eight students, 24 titles, 48
 
 | Role | Sign in with | Password |
 | --- | --- | --- |
-| Admin | `admin@pahinai.test` (from `.env`) | `PahinaiAdmin!2026` |
+| Admin | `BOOTSTRAP_ADMIN_EMAIL` from `.env` | `BOOTSTRAP_ADMIN_PASSWORD` from `.env` |
 | Librarian | `mara.reyes@pahinai.test` | `PahinaiDemo!2026` |
 | Librarian | `elias.santos@pahinai.test` | `PahinaiDemo!2026` |
 | Student | `2023-1041` | `PahinaiDemo!2026` |
