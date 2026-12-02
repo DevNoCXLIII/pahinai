@@ -1,4 +1,6 @@
+import { formatInTimeZone } from "date-fns-tz";
 import { Resend } from "resend";
+import { LIBRARY_TIME_ZONE } from "@/domain/borrowing";
 import { env } from "@/lib/env";
 
 export type EmailKind =
@@ -69,6 +71,38 @@ export function passwordResetEmail(name: string, url: string) {
     subject: "Reset your Pahinai password",
     text: `Hello ${name},\n\nUse this single-use link to choose a new Pahinai password:\n\n${url}\n\nThe link expires in 1 hour. If you did not request a reset, you can ignore this email.\n\nPahinai Library`,
     html: `<p>Hello ${escapeHtml(name)},</p><p>Use this single-use link to choose a new Pahinai password:</p><p><a href="${escapeHtml(url)}">Reset your password</a></p><p>The link expires in 1 hour. If you did not request a reset, you can ignore this email.</p><p>Pahinai Library</p>`,
+  };
+}
+
+export function reminderEmail({
+  kind,
+  name,
+  bookTitle,
+  copyCode,
+  dueAt,
+}: {
+  kind: "due_soon" | "overdue";
+  name: string;
+  bookTitle: string;
+  copyCode: string;
+  dueAt: Date;
+}) {
+  const due = formatInTimeZone(dueAt, LIBRARY_TIME_ZONE, "d MMM yyyy, h:mm a");
+  const subject =
+    kind === "due_soon" ? `Due soon: ${bookTitle}` : `Overdue: ${bookTitle}`;
+  const opening =
+    kind === "due_soon"
+      ? `The copy you borrowed is due on ${due}.`
+      : `The copy you borrowed was due on ${due}.`;
+  const action =
+    kind === "due_soon"
+      ? "Return it to the circulation desk by the due date."
+      : "Return it as soon as possible. Overdue loans block new borrowing.";
+
+  return {
+    subject,
+    text: `Hello ${name},\n\n${opening}\n\n${bookTitle}\nCopy: ${copyCode}\n\n${action}\n\nPahinai Library`,
+    html: `<p>Hello ${escapeHtml(name)},</p><p>${escapeHtml(opening)}</p><p><strong>${escapeHtml(bookTitle)}</strong><br />Copy: ${escapeHtml(copyCode)}</p><p>${escapeHtml(action)}</p><p>Pahinai Library</p>`,
   };
 }
 

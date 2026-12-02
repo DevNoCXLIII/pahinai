@@ -4,7 +4,7 @@ Pahinai is a university library circulation system. The interface should feel li
 
 ## Direction
 
-**Quiet editorial.** Warm paper, near-black ink, a deep forest accent, and Fraunces display type. The visual interest comes from typography, proportion, real book covers, and hairline rules — not from decoration.
+**Quiet editorial.** Archival paper with a faint sage cast, near-black ink, a deep forest accent, and Fraunces display type. The visual interest comes from typography, proportion, real book covers, and hairline rules — not from decoration. The paper is deliberately cooler than the default cream-and-serif look: it should feel like a reading room, not a tasteful SaaS landing page.
 
 ## Anti-slop rules
 
@@ -13,6 +13,7 @@ These are hard rules, not suggestions.
 - No gradient hero sections, gradient buttons, glow effects, glassmorphism, blur panels, or floating orbs.
 - No card-grid dashboard where every metric is an identical rounded rectangle.
 - No stock “AI SaaS” palette: purple, indigo, cyan, or neon gradients.
+- No default cream-and-serif editorial imitation. The paper has a deliberate sage cast; if it starts to read as beige, correct it.
 - No rounded-everything. Default radius is 3px. Pills are only for compact status labels.
 - No icon soup. Icons are optional; text labels come first. Never use an icon without an accessible label.
 - No decorative illustrations or emoji in the product UI. Book covers are content, not decoration.
@@ -41,14 +42,14 @@ Tokens live in `src/app/globals.css`. Never hard-code a hex value in a component
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `paper` | `#f6f1e7` | Page background |
-| `surface` | `#fbf8f1` | Inputs, raised rows, quiet panels |
-| `ink` | `#1d1a15` | Primary text |
-| `muted` | `#6f6759` | Secondary text, metadata |
-| `line` | `#d7cdbb` | Hairline borders |
+| `paper` | `#eceee5` | Page background; archival paper with a sage cast |
+| `surface` | `#f6f7f0` | Inputs, raised rows, quiet panels |
+| `ink` | `#1b1d18` | Primary text |
+| `muted` | `#656a5e` | Secondary text, metadata |
+| `line` | `#cdd2c4` | Hairline borders |
 | `accent` | `#1f4d3a` | Primary actions, links, focus |
 | `accent-strong` | `#15372a` | Hover/pressed primary |
-| `accent-contrast` | `#f6f1e7` | Text on accent |
+| `accent-contrast` | `#f2f4ec` | Text on accent |
 | `danger` | `#8a2f2f` | Destructive and overdue states |
 | `warning` | `#8a5a1f` | Due-soon and attention states |
 | `success` | `#2f6b4f` | Returned/available states |
@@ -57,13 +58,13 @@ Tokens live in `src/app/globals.css`. Never hard-code a hex value in a component
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `paper` | `#151412` | Page background |
-| `surface` | `#1d1b18` | Inputs, raised rows |
-| `ink` | `#ede6d8` | Primary text |
-| `muted` | `#a89e8d` | Secondary text |
-| `line` | `#3a342b` | Hairline borders |
-| `accent` | `#8fbea4` | Primary actions, links |
-| `accent-strong` | `#b2d6c1` | Hover/pressed |
+| `paper` | `#141713` | Page background |
+| `surface` | `#1b1f1a` | Inputs, raised rows |
+| `ink` | `#e7eadf` | Primary text |
+| `muted` | `#a0a796` | Secondary text |
+| `line` | `#353b31` | Hairline borders |
+| `accent` | `#93c0a7` | Primary actions, links |
+| `accent-strong` | `#b6d8c4` | Hover/pressed |
 | `accent-contrast` | `#102019` | Text on accent |
 | `danger` | `#d98b8b` | Destructive and overdue states |
 | `warning` | `#d3a866` | Due-soon |

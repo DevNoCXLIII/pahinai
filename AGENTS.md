@@ -19,11 +19,14 @@ Pahinai is a single-location university library circulation system with a studen
 ```bash
 bun install
 bun run db:up          # start Postgres
-bun run db:migrate     # apply migrations
+bun run db:setup       # migrate + bootstrap the first admin
+bun run db:seed        # demo librarians, students, books, and loans
 bun run dev            # start Next.js
 bun run check          # Biome + TypeScript
 bun run test           # Vitest
 bun run test:e2e       # Playwright
+bun run worker:reminders  # run due-soon/overdue email batch once
+bun run worker:schedule   # daily 08:00 Asia/Manila scheduler
 ```
 
 ## Roles
@@ -42,6 +45,7 @@ Use the terms in `GLOSSARY.md`. In particular: a **Book** is a title record, a *
 - Use `bun` for scripts and `bunx` for one-off CLIs.
 - Run `bun run check` before committing.
 - Use the Impeccable design system in `DESIGN.md` for every screen.
+- Deployment, backups, and the production Compose stack live in `docs/operations/`.
 
 ## Agent skills
 

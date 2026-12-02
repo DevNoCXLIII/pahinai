@@ -2,8 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["postgres"],
   images: {
+    // Covers come from Open Library. Serving them directly keeps the
+    // self-hosted image free of an image-optimizer dependency.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

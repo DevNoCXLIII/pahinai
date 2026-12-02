@@ -1,0 +1,82 @@
+import { expect, test } from "@playwright/test";
+
+const demoPassword = "PahinaiDemo!2026";
+const studentNumber = "2025-0093";
+const studentName = "Hugo Mendoza";
+const bookTitle = "One Hundred Years of Solitude";
+const adminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL ?? "admin@pahinai.test";
+const adminPassword =
+  process.env.BOOTSTRAP_ADMIN_PASSWORD ?? "PahinaiAdmin!2026";
+
+test.describe.configure({ mode: "serial" });
+
+test("librarian checks out, renews, and returns a copy", async ({ page }) => {
+  await page.goto("/login");
+  await page.fill("#identifier", "mara.reyes@pahinai.test");
+  await page.fill("#password", demoPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/staff$/, { timeout: 15_000 });
+  await expect(
+    page.getByRole("heading", { name: "Circulation desk" }),
+  ).toBeVisible();
+
+  await page.goto("/staff/catalog?q=One+Hundred+Years");
+  await page.getByRole("link", { name: bookTitle }).click();
+  await expect(page.getByRole("heading", { name: bookTitle })).toBeVisible();
+
+  const copyCode = (
+    await page
+      .locator("table tbody tr")
+      .first()
+      .locator("td")
+      .first()
+      .innerText()
+  ).trim();
+  expect(copyCode).toMatch(/^PAH-\d{6}$/);
+
+  await page.goto("/staff/circulation");
+  await page.fill("#copyCode", copyCode);
+  await page.fill("#studentNumber", studentNumber);
+  await page.getByRole("button", { name: "Check out" }).click();
+  await expect(page).toHaveURL(/notice=checked-out/);
+  await expect(page.getByText(`Checked out to ${studentName}`)).toBeVisible();
+
+  await page.getByRole("link", { name: "Open loan record" }).click();
+  await expect(page.getByRole("heading", { name: bookTitle })).toBeVisible();
+  await page.getByRole("button", { name: "Renew once" }).click();
+  await expect(
+    page.getByText("Loan renewed from the current due date."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Mark returned" }).click();
+  await expect(
+    page.getByText("Copy returned. It is available on the shelf again."),
+  ).toBeVisible();
+});
+
+test("student sees the returned copy in reading history", async ({ page }) => {
+  await page.goto("/login");
+  await page.fill("#identifier", studentNumber);
+  await page.fill("#password", demoPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/catalog$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Catalog" })).toBeVisible();
+
+  await page.getByRole("link", { name: bookTitle }).click();
+  await expect(page.getByRole("heading", { name: bookTitle })).toBeVisible();
+
+  await page.getByRole("link", { name: "My loans" }).click();
+  await expect(page).toHaveURL(/\/my-loans$/);
+  await expect(
+    page.getByRole("link", { name: bookTitle }).first(),
+  ).toBeVisible();
+});
+
+test("admin reaches the account directory", async ({ page }) => {
+  await page.goto("/login");
+  await page.fill("#identifier", adminEmail);
+  await page.fill("#password", adminPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Accounts" })).toBeVisible();
+  await expect(page.getByText("mara.reyes@pahinai.test")).toBeVisible();
+});

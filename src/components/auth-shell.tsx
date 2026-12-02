@@ -15,10 +15,7 @@ export function AuthShell({ title, intro, children }: AuthShellProps) {
           <Wordmark />
 
           <div className="max-w-md">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-              University Library
-            </p>
-            <h1 className="mt-5 font-display text-[3.35rem] leading-[1.02] text-ink">
+            <h1 className="font-display text-[3.35rem] leading-[1.02] text-ink">
               A catalogue,
               <br />
               kept in order.
@@ -29,7 +26,9 @@ export function AuthShell({ title, intro, children }: AuthShellProps) {
             </p>
           </div>
 
-          <p className="text-xs text-muted">Pahinai · Asia/Manila</p>
+          <p className="text-xs text-muted">
+            Pahinai · University Library · Asia/Manila
+          </p>
         </section>
 
         <section className="flex flex-col justify-center px-6 py-12 sm:px-10">
