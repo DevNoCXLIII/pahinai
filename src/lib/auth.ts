@@ -8,6 +8,7 @@ import * as schema from "@/db/schema";
 import { passwordResetEmail, sendEmail, setupLinkEmail } from "@/lib/email";
 import { logEmailDelivery } from "@/lib/email-log";
 import { env } from "@/lib/env";
+import { ac, adminRole, librarianRole, studentRole } from "@/lib/permissions";
 
 export const auth = betterAuth({
   appName: "Pahinai",
@@ -55,6 +56,12 @@ export const auth = betterAuth({
       usernameValidator: (value) => /^[a-zA-Z0-9._-]+$/.test(value),
     }),
     admin({
+      ac,
+      roles: {
+        admin: adminRole,
+        librarian: librarianRole,
+        student: studentRole,
+      },
       defaultRole: "student",
       adminRoles: ["admin"],
       bannedUserMessage:
