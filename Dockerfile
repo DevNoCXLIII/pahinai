@@ -10,13 +10,13 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 # The build imports server modules to collect route data. These values are
 # placeholders for that pass only; the runtime stage receives real values.
-ENV DATABASE_URL=postgres://build:build@127.0.0.1:5432/build
-ENV BETTER_AUTH_SECRET=build-only-secret-not-used-at-runtime-000000
-ENV BETTER_AUTH_URL=http://localhost:3000
-ENV APP_URL=http://localhost:3000
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN bun run build
+RUN DATABASE_URL=postgres://build:build@127.0.0.1:5432/build \
+  BETTER_AUTH_SECRET=build-only-secret-not-used-at-runtime-000000 \
+  BETTER_AUTH_URL=http://localhost:3000 \
+  APP_URL=http://localhost:3000 \
+  bun run build
 
 FROM node:22-slim AS app
 WORKDIR /app
