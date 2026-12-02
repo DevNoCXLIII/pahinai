@@ -133,6 +133,10 @@ export const loans = pgTable(
       onDelete: "restrict",
     }),
     renewalCount: integer("renewal_count").notNull().default(0),
+    lastRenewedBy: text("last_renewed_by").references(() => user.id, {
+      onDelete: "restrict",
+    }),
+    lastRenewedAt: timestamp("last_renewed_at", { withTimezone: true }),
     status: loanStatus("status").notNull().default("active"),
     overrideReason: text("override_reason"),
     resolutionNote: text("resolution_note"),
