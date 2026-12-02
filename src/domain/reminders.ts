@@ -1,14 +1,12 @@
 import { formatInTimeZone } from "date-fns-tz";
 import { isDueSoon, isOverdue, LIBRARY_TIME_ZONE } from "@/domain/borrowing";
 
+const WEEK_MS = 7 * 86_400_000;
+
 export type ReminderKind = "due_soon" | "overdue";
 
 export function localDateKey(date: Date, timeZone = LIBRARY_TIME_ZONE) {
   return formatInTimeZone(date, timeZone, "yyyy-MM-dd");
-}
-
-export function localWeekKey(date: Date, timeZone = LIBRARY_TIME_ZONE) {
-  return formatInTimeZone(date, timeZone, "RRRR-'W'II");
 }
 
 export function reminderForLoan({
@@ -48,5 +46,6 @@ export function reminderDedupeKey({
     return `due-soon:${loanId}:${localDateKey(dueAt, timeZone)}`;
   }
 
-  return `overdue:${loanId}:${localWeekKey(now, timeZone)}`;
+  const overdueWeeks = Math.floor((now.getTime() - dueAt.getTime()) / WEEK_MS);
+  return `overdue:${loanId}:week-${overdueWeeks}`;
 }

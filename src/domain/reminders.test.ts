@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  localDateKey,
-  localWeekKey,
-  reminderDedupeKey,
-  reminderForLoan,
-} from "./reminders";
+import { localDateKey, reminderDedupeKey, reminderForLoan } from "./reminders";
 
 describe("reminder timing", () => {
   it("flags a due-soon loan and an overdue loan", () => {
@@ -56,7 +51,7 @@ describe("reminder timing", () => {
     expect(first).not.toBe(second);
   });
 
-  it("keys overdue reminders by ISO week", () => {
+  it("keys overdue reminders by elapsed seven-day buckets", () => {
     const loanId = "loan-1";
     const dueAt = new Date("2026-01-15T15:59:59.999Z");
     const firstWeek = reminderDedupeKey({
@@ -82,10 +77,28 @@ describe("reminder timing", () => {
     expect(firstWeek).not.toBe(nextWeek);
   });
 
-  it("formats local date and week keys in Manila", () => {
+  it("does not send twice when an overdue loan crosses a calendar week", () => {
+    const loanId = "loan-1";
+    const dueAt = new Date("2026-01-17T15:59:59.999Z"); // Saturday, Manila
+    const sunday = reminderDedupeKey({
+      loanId,
+      kind: "overdue",
+      dueAt,
+      now: new Date("2026-01-18T00:00:00.000Z"),
+    });
+    const monday = reminderDedupeKey({
+      loanId,
+      kind: "overdue",
+      dueAt,
+      now: new Date("2026-01-19T00:00:00.000Z"),
+    });
+
+    expect(sunday).toBe(monday);
+  });
+
+  it("formats local date keys in Manila", () => {
     const instant = new Date("2026-01-15T16:30:00.000Z");
 
     expect(localDateKey(instant)).toBe("2026-01-16");
-    expect(localWeekKey(instant)).toBe("2026-W03");
   });
 });
