@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --paper: #f6f1e7;
+  --surface: #fbf8f1;
+  --ink: #1d1a15;
+  --muted: #6f6759;
+  --line: #d7cdbb;
+  --accent: #1f4d3a;
+  --accent-strong: #15372a;
+  --accent-contrast: #f6f1e7;
+  --danger: #8a2f2f;
+  --warning: #8a5a1f;
+  --success: #2f6b4f;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: #151412;
+  --surface: #1d1b18;
+  --ink: #ede6d8;
+  --muted: #a89e8d;
+  --line: #3a342b;
+  --accent: #8fbea4;
+  --accent-strong: #b2d6c1;
+  --accent-contrast: #102019;
+  --danger: #d98b8b;
+  --warning: #d3a866;
+  --success: #8fc7a8;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --font-sans: var(--font-plex);
+  --font-display: var(--font-fraunces);
+  --font-mono: var(--font-plex-mono);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+.hairline {
+  border-top: 1px solid var(--line);
+}
+
+.scanner-input {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
