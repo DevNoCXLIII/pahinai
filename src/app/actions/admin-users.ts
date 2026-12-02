@@ -14,7 +14,7 @@ import {
   sendSetupLink,
   updateManagedUser,
 } from "@/server/admin-users";
-import { AppError } from "@/server/errors";
+import { AppError, userMessage } from "@/server/errors";
 
 export type AdminActionState = {
   error?: string;
@@ -33,7 +33,7 @@ export async function createUserAction(
     const created = await createManagedUser(input, await headers());
     createdId = created.id;
   } catch (error) {
-    return { error: errorMessage(error) };
+    return { error: userMessage(error) };
   }
 
   revalidatePath("/admin");
@@ -51,7 +51,7 @@ export async function updateUserAction(
     const input = parseManagedInput(formData);
     await updateManagedUser({ ...input, userId }, await headers());
   } catch (error) {
-    return { error: errorMessage(error) };
+    return { error: userMessage(error) };
   }
 
   revalidatePath("/admin");
@@ -67,7 +67,7 @@ export async function resendSetupLinkAction(formData: FormData) {
   try {
     await sendSetupLink(userId, await headers());
   } catch (cause) {
-    error = errorMessage(cause);
+    error = userMessage(cause);
   }
 
   revalidatePath(`/admin/users/${userId}`);
@@ -84,7 +84,7 @@ export async function sendPasswordResetAction(formData: FormData) {
   try {
     await sendPasswordReset(userId);
   } catch (cause) {
-    error = errorMessage(cause);
+    error = userMessage(cause);
   }
 
   revalidatePath(`/admin/users/${userId}`);
@@ -101,7 +101,7 @@ export async function deactivateUserAction(formData: FormData) {
   try {
     await deactivateManagedUser(userId, await headers());
   } catch (cause) {
-    error = errorMessage(cause);
+    error = userMessage(cause);
   }
 
   revalidatePath("/admin");
@@ -119,7 +119,7 @@ export async function reactivateUserAction(formData: FormData) {
   try {
     await reactivateManagedUser(userId, await headers());
   } catch (cause) {
-    error = errorMessage(cause);
+    error = userMessage(cause);
   }
 
   revalidatePath("/admin");
@@ -159,29 +159,4 @@ function requiredValue(formData: FormData, key: string) {
   }
 
   return result;
-}
-
-function errorMessage(error: unknown) {
-  if (error instanceof AppError) {
-    return error.message;
-  }
-
-  if (error && typeof error === "object") {
-    if ("body" in error) {
-      const body = (error as { body?: { message?: string } }).body;
-      if (body?.message) {
-        return body.message;
-      }
-    }
-
-    if ("code" in error && (error as { code?: string }).code === "23505") {
-      return "That email, student number, or copy code is already in use.";
-    }
-
-    if ("message" in error && typeof error.message === "string") {
-      return error.message;
-    }
-  }
-
-  return "Something went wrong. Try again.";
 }

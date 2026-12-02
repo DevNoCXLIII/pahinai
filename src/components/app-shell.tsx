@@ -15,7 +15,7 @@ type AppShellProps = {
 export function AppShell({ user, nav, children }: AppShellProps) {
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="border-b border-line">
+      <header className="border-b border-line print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-7 gap-y-3 px-6 py-4">
           <Link href={roleHome(user.role)} className="shrink-0">
             <Wordmark />
@@ -43,9 +43,11 @@ export function AppShell({ user, nav, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-6 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-6 py-10 print:max-w-none print:p-0">
+        {children}
+      </main>
 
-      <footer className="mx-auto max-w-6xl px-6 pb-10 text-xs text-muted">
+      <footer className="mx-auto max-w-6xl px-6 pb-10 text-xs text-muted print:hidden">
         Pahinai · Asia/Manila
       </footer>
     </div>

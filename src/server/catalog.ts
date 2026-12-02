@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { books, copies, loans } from "@/db/schema";
 import { formatCopyCode, normalizeCopyCode } from "@/domain/copy-codes";
@@ -99,6 +99,64 @@ export async function findBookByIsbn(rawIsbn: string) {
     .limit(1);
 
   return book ?? null;
+}
+
+export async function listCatalog(query?: string) {
+  const term = query?.trim() ? `%${query.trim()}%` : null;
+  const conditions = [isNull(books.archivedAt)];
+
+  if (term) {
+    const search = or(
+      ilike(books.title, term),
+      ilike(books.isbn, term),
+      sql`array_to_string(${books.authors}, ' ') ilike ${term}`,
+      sql`array_to_string(${books.tags}, ' ') ilike ${term}`,
+    );
+
+    if (search) {
+      conditions.push(search);
+    }
+  }
+
+  return db
+    .select({
+      id: books.id,
+      title: books.title,
+      authors: books.authors,
+      isbn: books.isbn,
+      coverUrl: books.coverUrl,
+      tags: books.tags,
+      archivedAt: books.archivedAt,
+      totalCopies: sql<number>`(
+        select count(*)::int from copies
+        where book_id = "books"."id" and status <> 'withdrawn'
+      )`,
+      availableCopies: sql<number>`(
+        select count(*)::int from copies
+        where book_id = "books"."id" and status = 'available'
+      )`,
+    })
+    .from(books)
+    .where(and(...conditions))
+    .orderBy(books.title)
+    .limit(100);
+}
+
+export async function findCopyByCode(code: string) {
+  const [copy] = await db
+    .select({
+      id: copies.id,
+      code: copies.code,
+      status: copies.status,
+      bookId: copies.bookId,
+      bookTitle: books.title,
+    })
+    .from(copies)
+    .innerJoin(books, eq(books.id, copies.bookId))
+    .where(eq(copies.code, code.trim().toUpperCase()))
+    .limit(1);
+
+  return copy ?? null;
 }
 
 export async function getBookWithCopies(bookId: string) {

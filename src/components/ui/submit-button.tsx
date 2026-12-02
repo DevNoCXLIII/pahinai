@@ -11,6 +11,7 @@ type SubmitButtonProps = {
   variant?: VariantProps<typeof buttonVariants>["variant"];
   size?: VariantProps<typeof buttonVariants>["size"];
   className?: string;
+  disabled?: boolean;
 };
 
 export function SubmitButton({
@@ -19,6 +20,7 @@ export function SubmitButton({
   variant,
   size,
   className,
+  disabled = false,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 
@@ -28,7 +30,7 @@ export function SubmitButton({
       variant={variant}
       size={size}
       className={className}
-      disabled={pending}
+      disabled={pending || disabled}
     >
       {pending ? pendingLabel : children}
     </Button>

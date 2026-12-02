@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Stat } from "@/components/ui/stat";
 import { formatDateTime } from "@/lib/format";
 import { roleLabel } from "@/lib/roles";
 import { requireRole } from "@/lib/session";
@@ -155,18 +156,5 @@ export default async function AdminPage({
         </div>
       ) : null}
     </AppShell>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
-        {label}
-      </dt>
-      <dd className="mt-1 font-display text-3xl leading-none tabular text-ink">
-        {value}
-      </dd>
-    </div>
   );
 }

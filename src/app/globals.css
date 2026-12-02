@@ -99,3 +99,24 @@ h4 {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   letter-spacing: 0.02em;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .print-label,
+  .print-slip,
+  .print-slip * {
+    color: #000 !important;
+    border-color: #000 !important;
+    background: #fff !important;
+  }
+}

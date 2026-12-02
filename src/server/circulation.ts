@@ -396,7 +396,11 @@ export async function getLoanDetails(loanId: string) {
       overrideReason: loans.overrideReason,
       resolutionNote: loans.resolutionNote,
       resolvedAt: loans.resolvedAt,
+      lastRenewedAt: loans.lastRenewedAt,
       studentId: loans.studentId,
+      studentName: user.name,
+      studentNumber: user.displayUsername,
+      username: user.username,
       copyCode: copies.code,
       copyStatus: copies.status,
       bookId: books.id,
@@ -404,6 +408,7 @@ export async function getLoanDetails(loanId: string) {
       bookAuthors: books.authors,
     })
     .from(loans)
+    .innerJoin(user, eq(user.id, loans.studentId))
     .innerJoin(copies, eq(copies.id, loans.copyId))
     .innerJoin(books, eq(books.id, copies.bookId))
     .where(eq(loans.id, loanId))
