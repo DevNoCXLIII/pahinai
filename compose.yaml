@@ -19,5 +19,14 @@ services:
       timeout: 5s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 500
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
 volumes:
   pahinai_db_data:

@@ -1,7 +1,26 @@
 import { formatInTimeZone } from "date-fns-tz";
+import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { LIBRARY_TIME_ZONE } from "@/domain/borrowing";
 import { env } from "@/lib/env";
+
+let smtpTransport: Transporter | null = null;
+
+function getSmtpTransport() {
+  if (!smtpTransport) {
+    smtpTransport = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      auth:
+        env.SMTP_USER && env.SMTP_PASS
+          ? { user: env.SMTP_USER, pass: env.SMTP_PASS }
+          : undefined,
+    });
+  }
+
+  return smtpTransport;
+}
 
 export type EmailKind =
   | "setup_link"
@@ -29,6 +48,27 @@ export async function sendEmail({
   html,
   kind,
 }: SendEmailInput): Promise<SendEmailResult> {
+  if (env.SMTP_HOST) {
+    try {
+      const info = await getSmtpTransport().sendMail({
+        from: env.EMAIL_FROM,
+        to,
+        subject,
+        text,
+        html,
+      });
+      console.info(
+        `[email:${kind}] sent via SMTP to=${to} id=${info.messageId ?? "mailpit"}`,
+      );
+      return { status: "sent", id: info.messageId ?? null };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unknown SMTP error";
+      console.error(`[email:${kind}] SMTP failed to=${to}: ${message}`);
+      return { status: "failed", error: message };
+    }
+  }
+
   if (!env.RESEND_API_KEY) {
     console.info(`[email:${kind}] to=${to} subject=${subject}\n${text}`);
     return { status: "logged" };

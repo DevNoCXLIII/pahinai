@@ -41,11 +41,13 @@ Edit `.env`:
 Start the database, apply migrations, create the first admin, and optionally seed demo data:
 
 ```bash
-bun run db:up
+bun run services:up
 bun run db:setup
 bun run db:seed
 bun run dev
 ```
+
+Development email goes to Mailpit at `http://localhost:8025`. `bun run services:up` starts both Postgres and Mailpit.
 
 Open `http://localhost:3001/login`.
 
@@ -87,7 +89,9 @@ The separation is deliberate. See `docs/adr/0002-strict-role-separation.md`.
 
 ## Email
 
-Set `RESEND_API_KEY` and `EMAIL_FROM` to send real email. Without a key, setup and reset links are printed to the terminal and recorded in `email_log` so an admin can copy the link. Reminder emails are also logged and deduplicated.
+Development uses Mailpit: SMTP on `localhost:1025`, web inbox at `http://localhost:8025`. Setup links, password resets, and reminders all land there.
+
+Production uses Resend. Set `RESEND_API_KEY` and `EMAIL_FROM`; leave `SMTP_HOST` blank. Without either transport, setup and reset links are printed to the terminal and recorded in `email_log` so an admin can copy the link. Reminder emails are also logged and deduplicated.
 
 ## Scripts
 
@@ -98,7 +102,10 @@ Set `RESEND_API_KEY` and `EMAIL_FROM` to send real email. Without a key, setup a
 | `bun run check` | Biome plus TypeScript |
 | `bun run test` | Vitest domain tests |
 | `bun run test:e2e` | Playwright critical flows |
-| `bun run db:up` | Start Postgres |
+| `bun run services:up` | Start Postgres and Mailpit |
+| `bun run services:down` | Stop the dev services |
+| `bun run db:up` | Start Postgres only |
+| `bun run mail:up` | Start Mailpit only |
 | `bun run db:generate` | Generate a Drizzle migration |
 | `bun run db:migrate` | Apply migrations |
 | `bun run db:bootstrap` | Create the env bootstrap admin |

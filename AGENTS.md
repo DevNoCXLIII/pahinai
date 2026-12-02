@@ -18,7 +18,7 @@ Pahinai is a single-location university library circulation system with a studen
 
 ```bash
 bun install
-bun run db:up          # start Postgres
+bun run services:up    # start Postgres + Mailpit
 bun run db:setup       # migrate + bootstrap the first admin
 bun run db:seed        # demo librarians, students, books, and loans
 bun run dev            # start Next.js
