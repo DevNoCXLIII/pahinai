@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
+import { TableRowLink } from "@/components/ui/table-row-link";
 import { STAFF_NAV } from "@/lib/nav";
 import { requireRole } from "@/lib/session";
 import { listCatalog } from "@/server/catalog";
@@ -82,12 +83,12 @@ export default async function CatalogPage({
             {books.map((book) => (
               <tr key={book.id} className="border-b border-line align-top">
                 <td className="py-3 pr-4">
-                  <Link
+                  <TableRowLink
                     href={`/staff/catalog/${book.id}`}
                     className="font-display text-base text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                   >
                     {book.title}
-                  </Link>
+                  </TableRowLink>
                   <div className="mt-0.5 text-xs text-muted">
                     {book.authors.length > 0
                       ? book.authors.join(", ")

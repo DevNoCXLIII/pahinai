@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { LoanStatus } from "@/components/staff/loan-status";
+import { TableRowLink } from "@/components/ui/table-row-link";
 import { formatDateTime } from "@/lib/format";
 import { STAFF_NAV } from "@/lib/nav";
 import { requireRole } from "@/lib/session";
@@ -80,12 +81,12 @@ export default async function LoansPage({
               return (
                 <tr key={loan.id} className="border-b border-line align-top">
                   <td className="py-3 pr-4">
-                    <Link
+                    <TableRowLink
                       href={`/staff/loans/${loan.id}`}
                       className="text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                     >
                       {loan.studentName}
-                    </Link>
+                    </TableRowLink>
                     <div className="mt-0.5 text-xs text-muted">
                       {loan.studentNumber ?? loan.username}
                     </div>

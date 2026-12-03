@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Stat } from "@/components/ui/stat";
+import { TableRowLink } from "@/components/ui/table-row-link";
 import { formatDateTime } from "@/lib/format";
 import { roleLabel } from "@/lib/roles";
 import { requireRole } from "@/lib/session";
@@ -109,17 +110,14 @@ export default async function AdminPage({
           </thead>
           <tbody>
             {users.map((account) => (
-              <tr
-                key={account.id}
-                className="border-b border-line align-top transition-colors hover:bg-surface/60"
-              >
+              <tr key={account.id} className="border-b border-line align-top">
                 <td className="py-3 pr-4">
-                  <Link
+                  <TableRowLink
                     href={`/admin/users/${account.id}`}
                     className="font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                   >
                     {account.name}
-                  </Link>
+                  </TableRowLink>
                   <div className="mt-0.5 text-xs text-muted">
                     {account.email}
                   </div>

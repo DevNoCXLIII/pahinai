@@ -1,3 +1,4 @@
+import { formatInTimeZone } from "date-fns-tz";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
@@ -5,6 +6,7 @@ import { CheckoutForm } from "@/components/staff/checkout-form";
 import { ReturnForm } from "@/components/staff/return-form";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
+import { calculateDueAt, LIBRARY_TIME_ZONE } from "@/domain/borrowing";
 import { formatDateTime } from "@/lib/format";
 import { STAFF_NAV } from "@/lib/nav";
 import { requireRole } from "@/lib/session";
@@ -28,13 +30,14 @@ export default async function CirculationPage({
   const { notice, loan: loanId, copy, title } = await searchParams;
   const checkedOutLoan =
     notice === "checked-out" && loanId ? await getLoanDetails(loanId) : null;
+  const now = new Date();
 
   return (
     <AppShell user={session.user} nav={STAFF_NAV}>
       <PageHeader
         eyebrow="Librarian"
         title="Circulation"
-        description="Scan a copy, scan a student, and keep the loan record honest."
+        description="Search or scan to check out and return copies."
         actions={
           <Button asChild variant="secondary">
             <Link href="/staff/students">Find a student</Link>
@@ -84,7 +87,19 @@ export default async function CirculationPage({
             three-book limit, and clear of overdue or unresolved loans.
           </p>
           <div className="mt-6 max-w-md">
-            <CheckoutForm />
+            <CheckoutForm
+              key={checkedOutLoan?.id}
+              defaultDueDate={formatInTimeZone(
+                calculateDueAt(now),
+                LIBRARY_TIME_ZONE,
+                "yyyy-MM-dd",
+              )}
+              earliestDueDate={formatInTimeZone(
+                now,
+                LIBRARY_TIME_ZONE,
+                "yyyy-MM-dd",
+              )}
+            />
           </div>
         </section>
 
@@ -95,28 +110,14 @@ export default async function CirculationPage({
             immediately.
           </p>
           <div className="mt-6 max-w-md">
-            <ReturnForm />
+            <ReturnForm key={notice === "returned" ? loanId : undefined} />
           </div>
         </section>
       </div>
 
       <div className="mt-10 border-t border-line pt-6 text-sm text-muted">
         <p className="max-w-2xl leading-6">
-          If a label is damaged or a student forgot their number, search the{" "}
-          <Link
-            href="/staff/catalog"
-            className="text-accent underline decoration-line underline-offset-4"
-          >
-            catalog
-          </Link>{" "}
-          or{" "}
-          <Link
-            href="/staff/students"
-            className="text-accent underline decoration-line underline-offset-4"
-          >
-            student directory
-          </Link>
-          . Lost and damaged copies are handled from the loan record.
+          Handle lost and damaged copies from the loan record.
         </p>
       </div>
     </AppShell>

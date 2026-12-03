@@ -8,6 +8,7 @@ import {
   decideRenewal,
   isOverdue,
   MAX_ACTIVE_LOANS,
+  parseCheckoutDueDate,
   type RenewalBlockReason,
 } from "@/domain/borrowing";
 import { AppError } from "@/server/errors";
@@ -18,6 +19,7 @@ export type CheckoutInput = {
   studentId: string;
   librarianId: string;
   overrideReason?: string | null;
+  dueDate?: string;
   now?: Date;
 };
 
@@ -38,6 +40,17 @@ export type ResolutionOutcome = "returned" | "withdrawn";
 
 export async function checkoutCopy(input: CheckoutInput) {
   const now = input.now ?? new Date();
+  const dueAt =
+    input.dueDate === undefined
+      ? calculateDueAt(now)
+      : parseCheckoutDueDate(input.dueDate, now);
+
+  if (!dueAt) {
+    throw new AppError(
+      "invalid_due_date",
+      "Choose a valid due date on or after the checkout date.",
+    );
+  }
 
   return db.transaction(async (tx) => {
     // Serialize checkouts for one student so two requests cannot both pass the limit.
@@ -112,7 +125,6 @@ export async function checkoutCopy(input: CheckoutInput) {
       );
     }
 
-    const dueAt = calculateDueAt(now);
     const [loan] = await tx
       .insert(loans)
       .values({

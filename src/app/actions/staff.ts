@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { commaList, numberValue, stringValue } from "@/lib/form-data";
 import { lookupIsbn } from "@/lib/open-library";
 import { requireRole } from "@/lib/session";
@@ -17,6 +18,7 @@ import {
 import {
   checkoutCopy,
   findActiveLoanByCopyCode,
+  getLoanDetails,
   markLoanLostOrDamaged,
   renewLoan,
   resolveLostOrDamagedLoan,
@@ -28,6 +30,10 @@ import { getStudentByNumber } from "@/server/students";
 export type StaffActionState = {
   error?: string;
   success?: string;
+};
+
+export type CheckoutActionState = StaffActionState & {
+  dueDateError?: string;
 };
 
 export type BookFormState = StaffActionState & {
@@ -172,9 +178,9 @@ export async function archiveBookAction(formData: FormData) {
 }
 
 export async function checkoutAction(
-  _previous: StaffActionState,
+  _previous: CheckoutActionState,
   formData: FormData,
-): Promise<StaffActionState> {
+): Promise<CheckoutActionState> {
   const session = await requireRole("librarian");
   const copyCode = stringValue(formData, "copyCode");
   const studentNumber = stringValue(formData, "studentNumber");
@@ -185,9 +191,11 @@ export async function checkoutAction(
     return { error: `No copy matches ${copyCode || "that code"}.` };
   }
 
-  const student = await getStudentByNumber(studentNumber);
+  const studentId =
+    stringValue(formData, "studentId") ||
+    (await getStudentByNumber(studentNumber))?.id;
 
-  if (!student) {
+  if (!studentId) {
     return { error: `No student matches ${studentNumber || "that number"}.` };
   }
 
@@ -196,12 +204,18 @@ export async function checkoutAction(
   try {
     const loan = await checkoutCopy({
       copyId: copy.id,
-      studentId: student.id,
+      studentId,
       librarianId: session.user.id,
       overrideReason,
+      dueDate: formData.has("dueDate")
+        ? stringValue(formData, "dueDate")
+        : undefined,
     });
     loanId = loan.id;
   } catch (error) {
+    if (error instanceof AppError && error.code === "invalid_due_date") {
+      return { dueDateError: error.message };
+    }
     return { error: userMessage(error) };
   }
 
@@ -237,10 +251,21 @@ export async function returnAction(
 ): Promise<StaffActionState> {
   const session = await requireRole("librarian");
   const copyCode = stringValue(formData, "copyCode");
-  const loan = await findActiveLoanByCopyCode(copyCode);
+  const loanId = stringValue(formData, "loanId");
+  if (loanId && !z.uuid().safeParse(loanId).success) {
+    return { error: "Choose a copy to return." };
+  }
+
+  const loan = loanId
+    ? await getLoanDetails(loanId)
+    : await findActiveLoanByCopyCode(copyCode);
 
   if (!loan) {
-    return { error: `No active loan matches ${copyCode || "that code"}.` };
+    return {
+      error: copyCode
+        ? `No active loan matches ${copyCode}.`
+        : "Choose a copy with an active loan.",
+    };
   }
 
   try {
@@ -257,7 +282,7 @@ export async function returnAction(
   revalidatePath("/staff/catalog");
   revalidatePath("/staff/loans");
   redirect(
-    `/staff/circulation?notice=returned&copy=${encodeURIComponent(loan.copyCode)}&title=${encodeURIComponent(loan.bookTitle)}`,
+    `/staff/circulation?notice=returned&loan=${loan.id}&copy=${encodeURIComponent(loan.copyCode)}&title=${encodeURIComponent(loan.bookTitle)}`,
   );
 }
 

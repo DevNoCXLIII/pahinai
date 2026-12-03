@@ -1,8 +1,14 @@
-import { addDays, differenceInCalendarDays, startOfDay } from "date-fns";
+import {
+  addBusinessDays,
+  addDays,
+  differenceInCalendarDays,
+  startOfDay,
+} from "date-fns";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
+import { z } from "zod";
 
 export const LIBRARY_TIME_ZONE = "Asia/Manila";
-export const LOAN_PERIOD_DAYS = 14;
+export const LOAN_PERIOD_WORKING_DAYS = 5;
 export const RENEWAL_PERIOD_DAYS = 14;
 export const MAX_ACTIVE_LOANS = 3;
 export const MAX_RENEWALS = 1;
@@ -71,10 +77,24 @@ export function endOfLocalDay(date: Date) {
 export function calculateDueAt(
   checkedOutAt: Date,
   timeZone = LIBRARY_TIME_ZONE,
-  loanDays = LOAN_PERIOD_DAYS,
+  workingDays = LOAN_PERIOD_WORKING_DAYS,
 ) {
   const local = toZonedTime(checkedOutAt, timeZone);
-  return fromZonedTime(endOfLocalDay(addDays(local, loanDays)), timeZone);
+  return fromZonedTime(
+    endOfLocalDay(addBusinessDays(local, workingDays)),
+    timeZone,
+  );
+}
+
+const dueDateSchema = z.iso.date();
+
+export function parseCheckoutDueDate(dueDate: string, checkedOutAt: Date) {
+  if (!dueDateSchema.safeParse(dueDate).success) {
+    return null;
+  }
+
+  const dueAt = fromZonedTime(`${dueDate}T23:59:59.999`, LIBRARY_TIME_ZONE);
+  return dueAt >= checkedOutAt ? dueAt : null;
 }
 
 export function extendDueAt(

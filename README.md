@@ -7,7 +7,7 @@ Pahinai is a university library circulation system with a student portal. It is 
 - **Admin** — create and manage admins, librarians, and students; resend setup links; trigger password resets; deactivate and reactivate accounts. Admin has no catalog or circulation access.
 - **Librarian** — dashboard, catalog, ISBN lookup, copy management, barcode labels, checkout, returns, renewals, lost/damaged resolution, student lookup, due slips.
 - **Student** — search the catalog, view current and past loans, see due dates and borrowing blocks, and change a password. No self-service renewals or holds.
-- **Circulation rules** — three active loans, 14 days, one renewal, a hard block for overdue or unresolved cases, and a recorded limit override.
+- **Circulation rules** — three active loans, a five-working-day default due date, one renewal, a hard block for overdue or unresolved cases, and a recorded limit override.
 - **Email** — account setup, password resets, due-soon reminders, and weekly overdue reminders through Resend. Setup links are also stored as an admin fallback.
 - **Deployment** — a self-hosted Docker Compose stack with Postgres, migrations, bootstrap, the app, a reminder worker, and Caddy.
 
@@ -99,7 +99,8 @@ The separation is deliberate. See `docs/adr/0002-strict-role-separation.md`.
 
 ## Loan policy
 
-- Three active loans per student, 14 days, one renewal.
+- Three active loans per student, one renewal per loan.
+- At checkout, librarians can set a due date. The default is five working days after checkout, skipping Saturdays and Sundays. The loan is due at the end of the selected date in Asia/Manila.
 - Renewal extends from the current due date by 14 days and is blocked when the loan is overdue or the account is deactivated.
 - Librarians can override the limit with a recorded reason, never a borrowing block.
 - Overdue loans, unresolved lost/damaged copies, and deactivated accounts block new checkout.

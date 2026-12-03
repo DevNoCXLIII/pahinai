@@ -1,47 +1,51 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { checkoutAction } from "@/app/actions/staff";
+import {
+  CirculationCopyLookup,
+  CirculationStudentLookup,
+} from "@/components/staff/circulation-lookup";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 
-export function CheckoutForm() {
+export function CheckoutForm({
+  defaultDueDate,
+  earliestDueDate,
+}: {
+  defaultDueDate: string;
+  earliestDueDate: string;
+}) {
   const [state, formAction, pending] = useActionState(checkoutAction, {});
+  const [dueDate, setDueDate] = useState(defaultDueDate);
 
   return (
     <form action={formAction} className="space-y-5">
       {state.error ? <FormMessage>{state.error}</FormMessage> : null}
 
-      <Field
-        label="Copy code"
-        htmlFor="copyCode"
-        hint="Scan the label or type the code, for example PAH-000001."
-      >
-        <Input
-          id="copyCode"
-          name="copyCode"
-          className="scanner-input"
-          autoComplete="off"
-          autoFocus
-          aria-describedby="copyCode-hint"
-          required
-        />
-      </Field>
+      <CirculationCopyLookup mode="checkout" />
+      <CirculationStudentLookup />
 
       <Field
-        label="Student number"
-        htmlFor="studentNumber"
-        hint="Scan or type the student number."
+        label="Due date"
+        htmlFor="dueDate"
+        hint="Defaults to five working days after checkout. Saturdays and Sundays are skipped."
+        error={state.dueDateError}
       >
         <Input
-          id="studentNumber"
-          name="studentNumber"
-          className="scanner-input"
-          autoComplete="off"
-          aria-describedby="studentNumber-hint"
+          id="dueDate"
+          name="dueDate"
+          type="date"
           required
+          min={earliestDueDate}
+          value={dueDate}
+          onChange={(event) => setDueDate(event.target.value)}
+          aria-invalid={Boolean(state.dueDateError)}
+          aria-describedby={
+            state.dueDateError ? "dueDate-error" : "dueDate-hint"
+          }
         />
       </Field>
 

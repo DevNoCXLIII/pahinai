@@ -6,6 +6,7 @@ import {
   extendDueAt,
   isDueSoon,
   isOverdue,
+  parseCheckoutDueDate,
 } from "./borrowing";
 
 const baseBorrowing = {
@@ -102,18 +103,45 @@ describe("borrowing eligibility", () => {
 });
 
 describe("loan dates", () => {
-  it("sets the due date to the end of the fourteenth local day", () => {
+  it("sets the due date to the end of the fifth working day after checkout", () => {
     const checkedOutAt = new Date("2026-01-01T02:00:00.000Z");
     const dueAt = calculateDueAt(checkedOutAt);
 
-    expect(dueAt.toISOString()).toBe("2026-01-15T15:59:59.999Z");
+    expect(dueAt.toISOString()).toBe("2026-01-08T15:59:59.999Z");
   });
 
   it("handles a checkout late in the Manila evening", () => {
     const checkedOutAt = new Date("2026-01-15T15:30:00.000Z");
     const dueAt = calculateDueAt(checkedOutAt);
 
-    expect(dueAt.toISOString()).toBe("2026-01-29T15:59:59.999Z");
+    expect(dueAt.toISOString()).toBe("2026-01-22T15:59:59.999Z");
+  });
+
+  it("starts counting on Monday when checkout falls on Saturday in Manila", () => {
+    const checkedOutAt = new Date("2026-01-16T16:30:00.000Z");
+
+    expect(calculateDueAt(checkedOutAt).toISOString()).toBe(
+      "2026-01-23T15:59:59.999Z",
+    );
+  });
+
+  it("uses the end of a librarian-selected date in Manila", () => {
+    const checkedOutAt = new Date("2026-01-16T16:30:00.000Z");
+
+    expect(
+      parseCheckoutDueDate("2026-01-17", checkedOutAt)?.toISOString(),
+    ).toBe("2026-01-17T15:59:59.999Z");
+  });
+
+  it.each([
+    "",
+    "2026-01-16",
+    "2026-02-30",
+    "18 Jan 2026",
+  ])("rejects an invalid or past due date (%j)", (dueDate) => {
+    const checkedOutAt = new Date("2026-01-16T16:30:00.000Z");
+
+    expect(parseCheckoutDueDate(dueDate, checkedOutAt)).toBeNull();
   });
 
   it("extends a renewal from the current due date, not from today", () => {

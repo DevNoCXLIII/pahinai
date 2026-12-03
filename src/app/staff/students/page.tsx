@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusLabel } from "@/components/ui/status-label";
+import { TableRowLink } from "@/components/ui/table-row-link";
 import { STAFF_NAV } from "@/lib/nav";
 import { requireRole } from "@/lib/session";
 import { searchStudents } from "@/server/staff";
@@ -72,12 +73,12 @@ export default async function StudentsPage({
             {students.map((student) => (
               <tr key={student.id} className="border-b border-line align-top">
                 <td className="py-3 pr-4">
-                  <Link
+                  <TableRowLink
                     href={`/staff/students/${student.id}`}
                     className="font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                   >
                     {student.name}
-                  </Link>
+                  </TableRowLink>
                   <div className="mt-0.5 text-xs text-muted">
                     {student.email}
                   </div>

@@ -1,0 +1,15 @@
+tr:has(> td > .table-row-link) {
+  position: relative;
+}
+
+tr:has(> td > .table-row-link:hover),
+tr:has(> td > .table-row-link:focus-visible) {
+  background: var(--surface);
+}
+
+/* Extend the native link to the row while keeping the table structure. */
+.table-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}

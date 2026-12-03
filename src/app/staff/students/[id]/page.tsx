@@ -6,6 +6,7 @@ import { LoanStatus } from "@/components/staff/loan-status";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/ui/stat";
 import { StatusLabel } from "@/components/ui/status-label";
+import { TableRowLink } from "@/components/ui/table-row-link";
 import { isOverdue } from "@/domain/borrowing";
 import { formatDateTime } from "@/lib/format";
 import { STAFF_NAV } from "@/lib/nav";
@@ -128,12 +129,12 @@ export default async function StudentDetailPage({
                   return (
                     <tr key={loan.id} className="border-b border-line">
                       <td className="py-3 pr-4">
-                        <Link
+                        <TableRowLink
                           href={`/staff/loans/${loan.id}`}
                           className="text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                         >
                           {loan.bookTitle}
-                        </Link>
+                        </TableRowLink>
                       </td>
                       <td className="py-3 pr-4 font-mono text-xs text-muted">
                         {loan.copyCode}
@@ -184,12 +185,12 @@ export default async function StudentDetailPage({
                 {pastLoans.slice(0, 20).map((loan) => (
                   <tr key={loan.id} className="border-b border-line">
                     <td className="py-3 pr-4">
-                      <Link
+                      <TableRowLink
                         href={`/staff/loans/${loan.id}`}
                         className="text-ink underline decoration-transparent underline-offset-4 hover:decoration-accent"
                       >
                         {loan.bookTitle}
-                      </Link>
+                      </TableRowLink>
                     </td>
                     <td className="py-3 pr-4 font-mono text-xs text-muted">
                       {loan.copyCode}
