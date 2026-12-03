@@ -67,6 +67,26 @@ The seed is idempotent and creates two librarians, eight students, 24 titles, 48
 
 These are demo credentials. Change or remove demo accounts before using the library for real.
 
+## Resetting local data
+
+To wipe the local database and rebuild it from scratch with migrations, the bootstrap admin, and demo data:
+
+```bash
+bun run services:up
+bun run db:reset
+```
+
+`db:reset` drops and recreates the database in `DATABASE_URL`, then runs `db:setup` and `db:seed`. It refuses to run against a non-local database host.
+
+The Docker equivalent, which also removes the Postgres volume, is:
+
+```bash
+docker compose down -v
+bun run services:up
+bun run db:setup
+bun run db:seed
+```
+
 ## Roles
 
 | Role | Can do | Cannot do |
@@ -110,6 +130,7 @@ Production uses Resend. Set `RESEND_API_KEY` and `EMAIL_FROM`; leave `SMTP_HOST`
 | `bun run db:migrate` | Apply migrations |
 | `bun run db:bootstrap` | Create the env bootstrap admin |
 | `bun run db:setup` | Migrate and bootstrap |
+| `bun run db:reset` | Drop the local DB, then migrate, bootstrap, and seed |
 | `bun run db:seed` | Seed demo data |
 | `bun run worker:reminders` | Run the reminder batch once |
 | `bun run worker:schedule` | Run the daily reminder scheduler |

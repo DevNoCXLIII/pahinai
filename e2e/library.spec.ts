@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
 
 const demoPassword = "PahinaiDemo!2026";
@@ -79,4 +80,59 @@ test("admin reaches the account directory", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Accounts" })).toBeVisible();
   await expect(page.getByText("mara.reyes@pahinai.test")).toBeVisible();
+});
+
+test("student header keeps its account controls and navigation on two rows on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/login");
+  await page.fill("#identifier", studentNumber);
+  await page.fill("#password", demoPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/catalog$/);
+
+  const header = page.getByRole("banner");
+  const brand = header.getByRole("link", { name: "Pahinai." });
+  const signOut = header.getByRole("button", { name: "Sign out" });
+  const theme = header.getByRole("button", { name: "Switch to dark theme" });
+  const tabs = header.getByRole("navigation", { name: "Primary" });
+  const catalog = tabs.getByRole("link", { name: "Catalog" });
+  const loans = tabs.getByRole("link", { name: "My loans" });
+  const profile = tabs.getByRole("link", { name: "Profile" });
+
+  const [brandBox, signOutBox, catalogBox, profileBox] = await Promise.all([
+    brand.boundingBox(),
+    signOut.boundingBox(),
+    catalog.boundingBox(),
+    profile.boundingBox(),
+  ]);
+  assert(brandBox && signOutBox && catalogBox && profileBox);
+  expect(signOutBox.y).toBeLessThan(brandBox.y + brandBox.height);
+  expect(catalogBox.y).toBeGreaterThanOrEqual(signOutBox.y + signOutBox.height);
+  expect(profileBox.y).toBe(catalogBox.y);
+  expect(profileBox.x + profileBox.width).toBeLessThanOrEqual(320);
+  expect(catalogBox.height).toBeGreaterThanOrEqual(44);
+  expect(signOutBox.height).toBeGreaterThanOrEqual(44);
+
+  await expect(catalog).toHaveAttribute("aria-current", "page");
+  await expect(catalog).not.toHaveCSS(
+    "border-bottom-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(loans).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
+  await loans.click();
+  await expect(page).toHaveURL(/\/my-loans$/);
+  await expect(loans).toHaveAttribute("aria-current", "page");
+  await profile.click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(profile).toHaveAttribute("aria-current", "page");
+  await theme.click();
+  await expect(
+    header.getByRole("button", { name: "Switch to light theme" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await signOut.click();
+  await expect(page).toHaveURL(/\/login$/);
 });
