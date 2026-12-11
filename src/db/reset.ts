@@ -2,12 +2,9 @@ import "dotenv/config";
 
 import postgres from "postgres";
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  console.error("DATABASE_URL is required to reset the database.");
-  process.exit(1);
-}
+const databaseUrl =
+  process.env.DATABASE_URL?.trim() ||
+  "postgres://pahinai:pahinai@localhost:5432/pahinai";
 
 const url = new URL(databaseUrl);
 const databaseName = url.pathname.replace(/^\//, "");
